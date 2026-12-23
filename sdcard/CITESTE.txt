@@ -1,0 +1,31 @@
+AANAV 0.12 - harta CarPlay / Android Auto in ceasurile de 12,3"
+Doar pentru MST2_EU_VW_P0879D, STD2Nav (MU0879). Versiune beta, pe raspunderea ta.
+Instructiuni complete: https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC
+
+INAINTE
+1. Copiaza navignore_vw.jar in folderul aanav de pe acest card (vezi instructiunile de pe GitHub).
+   Nu este nevoie la o actualizare sau daca acest NavIgnore este deja pe unitate.
+2. Masina parcata, motorul pornit sau incarcator la baterie, telefonul deconectat.
+
+INSTALARE
+1. Cardul in SD1, porneste unitatea, asteapta 3 minute. Ecran verde = fara eroare, rosu = eroare.
+2. Scoate cardul. In RESULT.txt trebuie sa scrie INSTALLATION SUCCESSFUL.
+3. Copiaza folderul BACKUP pe calculator si pastreaza-l.
+4. Contactul oprit, masina incuiata, asteapta 5 minute. Porneste din nou, lasa unitatea 2 minute.
+
+FOLOSIRE
+Deschide harta de fabrica in ceasuri, conecteaza telefonul, porneste o ruta.
+
+MENIU
+Tine apasat MENU aproximativ 10 secunde > Green Engineering Menu > aanav.
+Marime si tema: aanav-size-theme, apoi deconecteaza telefonul si conecteaza-l din nou.
+
+RESTAURARE
+Din meniu: aanav-restore, pasul 1 (step 1), pasul 2 (step 2), reporneste unitatea.
+De pe card: scrie RESTORE in ACTION.txt, porneste unitatea cu cardul, asteapta 3 minute,
+verifica RESTORE SUCCESSFUL in RESULT.txt, reporneste.
+Restaureaza mereu inainte de o actualizare de soft a unitatii.
+
+OPRIRE
+Din meniu: Mod OFF. Sau un fisier gol numit aanav-off pe card.
+Dupa trei porniri la rand mai scurte de 2 minute mod-ul se opreste singur.

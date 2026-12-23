@@ -1,0 +1,16 @@
+source/out/
+source/inputs/
+source/ffbuild/
+source/test/picture/mk_full
+source/test/picture/vt
+source/test/picture/*.yuv
+source/test/picture/*.nv12
+source/test/picture/*.png
+__pycache__/
+# never publish what an SD card brings back from a car
+BACKUP/
+LOG/
+DIAG/
+CRASHES/
+RESULT.txt
+navignore*.jar

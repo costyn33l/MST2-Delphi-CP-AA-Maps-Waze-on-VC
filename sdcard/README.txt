@@ -1,0 +1,43 @@
+AANAV 0.12 - CarPlay / Android Auto map in the 12.3" cluster
+Only for MST2_EU_VW_P0879D, STD2Nav (MU0879). Beta, at your own risk.
+Full instructions: https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC
+
+BEFORE
+1. Copy navignore_vw.jar into the folder aanav on this card (see the instructions on GitHub).
+   Not needed for an update or if this NavIgnore is on the unit already.
+2. Car parked, engine running or battery charger connected, phone disconnected.
+
+INSTALL
+1. Card in SD1, start the unit, wait 3 minutes. Green screen = no error, red screen = error.
+2. Take the card out. RESULT.txt has to say INSTALLATION SUCCESSFUL.
+3. Copy the folder BACKUP to your computer and keep it.
+4. Ignition off, lock the car, wait 5 minutes. Start again, leave the unit on for 2 minutes.
+
+USE
+Open the factory map in the cluster, connect the phone, start a route.
+
+MENU
+Hold MENU about 10 seconds > Green Engineering Menu > aanav.
+Size and theme: aanav-size-theme, then disconnect the phone and connect it again.
+
+RESTORE
+Menu: aanav-restore, step 1, step 2, restart the unit.
+Card: write RESTORE into ACTION.txt, start the unit with the card, wait 3 minutes,
+check for RESTORE SUCCESSFUL in RESULT.txt, restart.
+Always restore before a software update of the unit.
+
+SWITCH OFF
+Menu: Mod OFF. Or an empty file named aanav-off on the card.
+After three starts in a row shorter than 2 minutes the mod switches itself off.
+
+COMMANDS IN ACTION.txt
+INSTALL, RESTORE, ON, OFF, LOG, NAVIGNORE ON|OFF, SET key value:
+  SET cpdpi 139|160|200|220|240|260|280|300|320    SET theme night|app
+  SET scene app|map|old    SET layout top|left|right|auto    SET speed on|off
+  SET card on|off          SET dpi 80..320                   SET margin normal|small|none
+  SET limit 1500..12000 (0 = no limit)
+
+LICENSE
+Non-commercial use only. Contains parts of tetesh/mst2-delphi-mod (PolyForm Noncommercial 1.0.0),
+Matze89x/mst2d-carplay-aid (MIT) and FFmpeg 6.1.5 (LGPL 2.1 or later); sources and license texts
+are in the repository.

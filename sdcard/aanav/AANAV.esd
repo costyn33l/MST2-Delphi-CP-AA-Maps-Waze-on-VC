@@ -1,0 +1,183 @@
+# AANAV: phone map in the cluster, MST2_EU_VW_P0879D STD2Nav
+
+screen AANAV Main
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh status"
+label "Status"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh check"
+label "Full check (20 s)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh on"
+label "Mod ON"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh off"
+label "Mod OFF (VW map)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh savelog"
+label "Save log to SD card"
+
+screen AANAV-CarPlay AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set scene app"
+label "View: map + directions of the app (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set scene map"
+label "View: map only"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set scene old"
+label "View: compatibility"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set layout top"
+label "Directions: top (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set layout left"
+label "Directions: left"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set layout right"
+label "Directions: right"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set layout auto"
+label "Directions: automatic"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set speed on"
+label "Speed limit: shown"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set speed off"
+label "Speed limit: hidden (default)"
+
+screen AANAV-Size-Theme AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 139"
+label "CarPlay 139 dpi, like Android Auto (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 160"
+label "CarPlay 160 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 200"
+label "CarPlay 200 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 220"
+label "CarPlay 220 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 240"
+label "CarPlay 240 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 260"
+label "CarPlay 260 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 280"
+label "CarPlay 280 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 300"
+label "CarPlay 300 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set cpdpi 320"
+label "CarPlay 320 dpi, iPhone default"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set theme night"
+label "Theme: always night (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set theme app"
+label "Theme: chosen by the app"
+
+screen AANAV-AndroidAuto AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set card on"
+label "Turn card: shown (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set card off"
+label "Turn card: hidden"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set dpi 110"
+label "Size 110 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set dpi 134"
+label "Size 134 dpi (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set dpi 160"
+label "Size 160 dpi"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set dpi 200"
+label "Size 200 dpi"
+
+screen AANAV-Picture AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set margin normal"
+label "Margins: normal (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set margin small"
+label "Margins: small"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set margin none"
+label "Margins: none"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set limit 3500"
+label "Video traffic 3500 kbit/s (lowest)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set limit 5000"
+label "Video traffic 5000 kbit/s (default)"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set limit 7000"
+label "Video traffic 7000 kbit/s"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh set limit 0"
+label "Video traffic unlimited"
+
+screen AANAV-NavIgnore AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh navignore on"
+label "NavIgnore ON"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh navignore off"
+label "NavIgnore OFF"
+
+screen AANAV-Restore AANAV
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh restore1"
+label "Step 1: prepare the restore"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh restore2"
+label "Step 2: RESTORE EVERYTHING TO ORIGINAL"
