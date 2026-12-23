@@ -34,7 +34,7 @@ The installer compares the factory files with their SHA-256 and **refuses every 
 ## Installation
 
 1. Park the car. Engine running or a battery charger connected, **phone disconnected**.
-2. Download `aanav-0.12-sdcard.zip` from [Releases](../../releases) and unpack it to the root of the SD card. (The folder [`sdcard`](sdcard) of this repository has the same files.) The card then looks like this:
+2. Download **[aanav-0.12-sdcard.zip](https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC/raw/main/download/aanav-0.12-sdcard.zip)** and unpack it to the root of the SD card. (The folder [`sdcard`](sdcard) of this repository has the same files.) The card then looks like this:
 
    ```
    delphi.sh

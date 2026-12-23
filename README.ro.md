@@ -34,7 +34,7 @@ Programul de instalare compară fișierele de fabrică după SHA-256 și **refuz
 ## Instalare
 
 1. Parchează mașina. Motorul pornit sau un încărcător la baterie, **telefonul deconectat**.
-2. Descarcă `aanav-0.12-sdcard.zip` din [Releases](../../releases) și dezarhivează-l pe rădăcina cardului. (Folderul [`sdcard`](sdcard) din acest repo are aceleași fișiere.) Cardul arată apoi așa:
+2. Descarcă **[aanav-0.12-sdcard.zip](https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC/raw/main/download/aanav-0.12-sdcard.zip)** și dezarhivează-l pe rădăcina cardului. (Folderul [`sdcard`](sdcard) din acest repo are aceleași fișiere.) Cardul arată apoi așa:
 
    ```
    delphi.sh

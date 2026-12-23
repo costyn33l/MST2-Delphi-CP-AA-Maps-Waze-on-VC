@@ -1,3 +1,4 @@
 sdcard/** -text
 *.so binary
 *.xz binary
+*.zip binary
