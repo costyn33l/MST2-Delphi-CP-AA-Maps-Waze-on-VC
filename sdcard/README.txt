@@ -1,11 +1,12 @@
-AANAV 0.12 - CarPlay / Android Auto map in the 12.3" cluster
-Only for MST2_EU_VW_P0879D, STD2Nav (MU0879). Beta, at your own risk.
+AANAV 0.17 - CarPlay / Android Auto map in the 12.3" cluster
+For Delphi MST2 STD2Nav: MST2_EU_VW_P0879D (used in a car), MST2_EU_VW_P0867D,
+MST2_EU_VW_P0883D and MST2_EU_VW_P0891D (compared with the firmware, not yet tried in a car).
+Other versions: write DETECT into ACTION.txt first, see below. Beta, at your own risk.
 Full instructions: https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC
 
 BEFORE
-1. Copy navignore_vw.jar into the folder aanav on this card (see the instructions on GitHub).
-   Not needed for an update or if this NavIgnore is on the unit already.
-2. Car parked, engine running or battery charger connected, phone disconnected.
+Car parked, engine running or battery charger connected, phone disconnected.
+NavIgnore is included (aanav/navignore_vw.jar) and is installed together with the map.
 
 INSTALL
 1. Card in SD1, start the unit, wait 3 minutes. Green screen = no error, red screen = error.
@@ -27,11 +28,18 @@ check for RESTORE SUCCESSFUL in RESULT.txt, restart.
 Always restore before a software update of the unit.
 
 SWITCH OFF
-Menu: Mod OFF. Or an empty file named aanav-off on the card.
+Menu: Mod OFF. Or an empty file named aanav-off on the card, put in before the start.
 After three starts in a row shorter than 2 minutes the mod switches itself off.
 
+THE MAP WAS GONE DURING A DRIVE
+Put a card in, menu aanav: save log to SD card. The answer is in LOG, file history.txt.
+
+OTHER SOFTWARE VERSION
+DETECT in ACTION.txt checks the unit and changes nothing. RESULT.txt has the answer, UNIT.txt describes the unit.
+If the mod seems to fit, INSTALL AUTO installs it. Nobody has tried these versions.
+
 COMMANDS IN ACTION.txt
-INSTALL, RESTORE, ON, OFF, LOG, NAVIGNORE ON|OFF, SET key value:
+DETECT, INSTALL, INSTALL AUTO, RESTORE, ON, OFF, LOG, NAVIGNORE ON|OFF, SET key value:
   SET cpdpi 139|160|200|220|240|260|280|300|320    SET theme night|app
   SET scene app|map|old    SET layout top|left|right|auto    SET speed on|off
   SET card on|off          SET dpi 80..320                   SET margin normal|small|none

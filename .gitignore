@@ -14,3 +14,5 @@ DIAG/
 CRASHES/
 RESULT.txt
 navignore*.jar
+# only while this repository is private, see THIRD_PARTY_NOTICES.md
+!sdcard/aanav/navignore_vw.jar

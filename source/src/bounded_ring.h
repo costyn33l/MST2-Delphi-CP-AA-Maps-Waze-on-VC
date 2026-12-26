@@ -141,6 +141,7 @@ int aa_ring_publish_parts_ticket(struct aa_ring *ring, uint32_t kind, uint32_t g
  * RETRY is possible during a control update; fail closed until snapshot succeeds. */
 int aa_ring_snapshot(const struct aa_ring *ring, struct aa_ring_snapshot *snapshot);
 int aa_ring_peek(const struct aa_ring *ring, struct aa_ring_record *record);
+void aa_ring_skip_all(struct aa_ring *);    /* AANAV */
 int aa_ring_consume(struct aa_ring *ring, const struct aa_ring_record *record);
 /* Optional output pacing hint in the existing consumer cache line. Only the
  * sole consumer may advance the matching head, after a real nonfinal block

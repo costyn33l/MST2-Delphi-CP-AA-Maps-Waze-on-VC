@@ -3,7 +3,7 @@
 import sys
 CMD = "/bin/ksh /extbin/apps/aanav/menu.sh "
 S = [
- ("AANAV", "Main", [("Status", "status"), ("Full check (20 s)", "check"), ("Mod ON", "on"), ("Mod OFF (VW map)", "off"),
+ ("AANAV", "Main", [("Status", "status"), ("Unit and software version", "unit"), ("Full check (20 s)", "check"), ("Mod ON", "on"), ("Mod OFF (VW map)", "off"),
                     ("Save log to SD card", "savelog")]),
  ("AANAV-CarPlay", "AANAV", [("View: map + directions of the app (default)", "set scene app"), ("View: map only", "set scene map"), ("View: compatibility", "set scene old"),
                     ("Directions: top (default)", "set layout top"), ("Directions: left", "set layout left"), ("Directions: right", "set layout right"), ("Directions: automatic", "set layout auto"),
@@ -21,7 +21,7 @@ S = [
  ("AANAV-NavIgnore", "AANAV", [("NavIgnore ON", "navignore on"), ("NavIgnore OFF", "navignore off")]),
  ("AANAV-Restore", "AANAV", [("Step 1: prepare the restore", "restore1"), ("Step 2: RESTORE EVERYTHING TO ORIGINAL", "restore2")]),
 ]
-out = ["# AANAV: phone map in the cluster, MST2_EU_VW_P0879D STD2Nav", ""]
+out = ["# AANAV: phone map in the cluster, Delphi MST2 STD2Nav", ""]
 for name, parent, rows in S:
     out += ["screen %s %s" % (name, parent), ""]
     for label, args in rows:

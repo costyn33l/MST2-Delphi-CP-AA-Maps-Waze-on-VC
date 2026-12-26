@@ -1,10 +1,14 @@
-# AANAV: phone map in the cluster, MST2_EU_VW_P0879D STD2Nav
+# AANAV: phone map in the cluster, Delphi MST2 STD2Nav
 
 screen AANAV Main
 
 script
 value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh status"
 label "Status"
+
+script
+value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh unit"
+label "Unit and software version"
 
 script
 value sys 1 0x0102 "/bin/ksh /extbin/apps/aanav/menu.sh check"

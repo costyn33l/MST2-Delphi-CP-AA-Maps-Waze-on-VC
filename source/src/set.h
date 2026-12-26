@@ -12,8 +12,8 @@ struct view_size { unsigned short width, height, fps; };
 #define VIEW_SIZES 9            /* from the largest to 800x480; at most 9, the index is kept as one digit */
 extern const struct view_size view_sizes[VIEW_SIZES];
 /* what the phone is asked for at the moment (bridge.c, cp.c): night colours, index of the size set and of the largest one the unit
- * keeps up with (-1 = not looked up yet), and a number that is raised to make the phone take notice of night mode again */
-struct view_wish { int night, size, kick, cap; };
+ * keeps up with (-1 = not looked up yet), a number that is raised to make the phone take notice of night mode again, and one that is raised to make it show its map again */
+struct view_wish { int night, size, kick, cap, show; };
 extern struct view_wish wish;
 void tell_wish(void);
 const char *set_label(const struct settings *, const char *key);     /* the same for people */

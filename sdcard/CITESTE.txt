@@ -1,11 +1,12 @@
-AANAV 0.12 - harta CarPlay / Android Auto in ceasurile de 12,3"
-Doar pentru MST2_EU_VW_P0879D, STD2Nav (MU0879). Versiune beta, pe raspunderea ta.
+AANAV 0.17 - harta CarPlay / Android Auto in ceasurile de 12,3"
+Pentru Delphi MST2 STD2Nav: MST2_EU_VW_P0879D (folosit in masina), MST2_EU_VW_P0867D,
+MST2_EU_VW_P0883D si MST2_EU_VW_P0891D (comparate cu firmware-ul, inca neincercate in masina).
+Alte versiuni: scrie intai DETECT in ACTION.txt, vezi mai jos. Versiune beta, pe raspunderea ta.
 Instructiuni complete: https://github.com/costyn33l/MST2-Delphi-CP-AA-Maps-Waze-on-VC
 
 INAINTE
-1. Copiaza navignore_vw.jar in folderul aanav de pe acest card (vezi instructiunile de pe GitHub).
-   Nu este nevoie la o actualizare sau daca acest NavIgnore este deja pe unitate.
-2. Masina parcata, motorul pornit sau incarcator la baterie, telefonul deconectat.
+Masina parcata, motorul pornit sau incarcator la baterie, telefonul deconectat.
+NavIgnore este inclus (aanav/navignore_vw.jar) si se instaleaza impreuna cu harta.
 
 INSTALARE
 1. Cardul in SD1, porneste unitatea, asteapta 3 minute. Ecran verde = fara eroare, rosu = eroare.
@@ -26,6 +27,13 @@ De pe card: scrie RESTORE in ACTION.txt, porneste unitatea cu cardul, asteapta 3
 verifica RESTORE SUCCESSFUL in RESULT.txt, reporneste.
 Restaureaza mereu inainte de o actualizare de soft a unitatii.
 
+ALTA VERSIUNE DE SOFT
+DETECT in ACTION.txt verifica unitatea si nu modifica nimic. Raspunsul e in RESULT.txt, iar UNIT.txt descrie unitatea.
+Daca modul pare sa se potriveasca, INSTALL AUTO il instaleaza. Versiunile acestea nu le-a incercat nimeni.
+
+HARTA A DISPARUT IN MERS
+Introdu un card, meniul aanav: salvarea jurnalului pe card (save log). Raspunsul e in LOG, fisierul history.txt.
+
 OPRIRE
-Din meniu: Mod OFF. Sau un fisier gol numit aanav-off pe card.
+Din meniu: Mod OFF. Sau un fisier gol numit aanav-off pe card, introdus inainte de pornire.
 Dupa trei porniri la rand mai scurte de 2 minute mod-ul se opreste singur.

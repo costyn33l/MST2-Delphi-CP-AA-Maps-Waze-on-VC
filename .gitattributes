@@ -2,3 +2,6 @@ sdcard/** -text
 *.so binary
 *.xz binary
 *.zip binary
+*.jar binary
+*.gif binary
+*.mp4 binary

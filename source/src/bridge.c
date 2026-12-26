@@ -8,6 +8,7 @@
 #include "dec.h"
 #include "set.h"
 #include "view.h"
+#include "keep.h"
 
 #define HEADER 40u
 enum { T_START = 1, T_RUN, T_DATA, T_STOP };
@@ -32,11 +33,13 @@ static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] 
 void note(const char *what, uint32_t value)
 {
     char line[160];
-    static uint32_t total;
+    static uint32_t total, kept, refill;
     int n, f;
-    if (total > 60000u) return;
     n = snprintf(line, sizeof line, "%u %s-bridge %s %u\n", (unsigned)(q_ms() - started), who, what, (unsigned)value);
-    if (n <= 0 || n >= (int)sizeof line || (f = open(AANAV_LOG, O_WRONLY | O_CREAT | O_APPEND, 0666)) < 0) return;
+    if (n <= 0 || n >= (int)sizeof line) return;
+    if (q_ms() - refill > 600000u) { refill = q_ms(); kept = kept > 40u ? kept - 40u : 0u; }      /* 150 lines at once, 40 more every ten minutes */
+    if (kept < 150u) { ++kept; keep_line(line); }
+    if (total > 60000u || (f = open(AANAV_LOG, O_WRONLY | O_CREAT | O_APPEND, 0666)) < 0) return;
     (void)write(f, line, (size_t)n);
     close(f);
     total += (uint32_t)n;
@@ -101,7 +104,7 @@ uint32_t out_kbit(uint32_t now)
 }
 
 /* what the CarPlay library is to ask the phone for */
-struct view_wish wish = {0, -1, 0, -1};
+struct view_wish wish = {0, -1, 0, -1, 0};
 void tell_wish(void)
 {
     static char before[48];
@@ -109,7 +112,7 @@ void tell_wish(void)
     const struct view_size *v;
     int at = wish.size > wish.cap ? wish.size : wish.cap;
     v = &view_sizes[at < 0 ? 0 : at < VIEW_SIZES ? at : VIEW_SIZES - 1];
-    snprintf(t, sizeof t, "%u %u %u %u %u\n", wish.night ? 1u : 0u, (unsigned)v->width, (unsigned)v->height, (unsigned)v->fps, (unsigned)wish.kick);
+    snprintf(t, sizeof t, "%u %u %u %u %u %u\n", wish.night ? 1u : 0u, (unsigned)v->width, (unsigned)v->height, (unsigned)v->fps, (unsigned)wish.kick, (unsigned)wish.show);
     if (strcmp(t, before) && !q_put(AANAV_VIEW, t, 0)) memcpy(before, t, sizeof before);
 }
 
@@ -120,8 +123,9 @@ void refresh_limit(uint32_t now)
     struct settings s;
     if (last && now - last < 3000u) return;
     last = now;
-    /* the card may have come up later than the programs, so its off switch is looked at here as well */
-    if (q_exists("/sdc1/aanav-off") || q_exists("/sdc0/aanav-off")) { note("switched off by the card", 0); (void)q_put(AANAV_OFF_RAM, "card\n", 0); }
+    /* The card may have come up later than the programs, so its off switch is looked at here as well, but only in the first minutes: a card
+     * that is slow to answer (the maps are on one) would hold up the pictures. */
+    if (now - started < AANAV_CONFIRM_MS + 60000u && (q_exists("/sdc1/aanav-off") || q_exists("/sdc0/aanav-off"))) { note("switched off by the card", 0); (void)q_put(AANAV_OFF_RAM, "card\n", 0); }
     set_load(&s);
     pic->limit_kbit = (uint32_t)s.limit;
     if (who[0] == 'a') return;      /* Android Auto has settings of its own */

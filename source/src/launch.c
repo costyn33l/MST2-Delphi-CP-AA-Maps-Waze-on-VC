@@ -2,6 +2,8 @@
  * doubtful, without it. PROGRAM 1: NavigationServer, 2: AndroidAuto, 3: CarPlay. */
 #include "q.h"
 #include "aanav.h"
+#define KEEP_CREATE 1
+#include "keep.h"
 #if PROGRAM == 1
 #define ORIGINAL AANAV_ORIG_NAV
 #define LIBRARY AANAV_FEED
@@ -27,7 +29,9 @@ static void note(const char *what, int value)
 {
     char line[120];
     int f, n = snprintf(line, sizeof line, "%u launch " NAME " %s %d\n", (unsigned)q_ms(), what, value);
-    if (n <= 0 || n >= (int)sizeof line || (f = open(AANAV_LOG, O_WRONLY | O_CREAT | O_APPEND, 0666)) < 0) return;
+    if (n <= 0 || n >= (int)sizeof line) return;
+    keep_line(line);
+    if ((f = open(AANAV_LOG, O_WRONLY | O_CREAT | O_APPEND, 0666)) < 0) return;
     (void)write(f, line, (size_t)n);
     close(f);
 }
@@ -42,8 +46,9 @@ static void give_up(void)
 
 static int allowed(void)
 {
-    char digit[2] = {0, 0};
+    char digit[24] = {0};
     int f, c = 0, tries;
+    uint32_t then = 0, now;
     if (!q_absent(AANAV_OFF_FLASH) || !q_absent(AANAV_OFF_RAM)) return 0;
     if (q_exists("/sdc1/aanav-off") || q_exists("/sdc0/aanav-off")) { note("switched off by the card", 0); (void)q_put(AANAV_OFF_RAM, "card\n", 0); return 0; }
     if (!q_exists(LIBRARY)) { note("library missing", 0); return 0; }
@@ -54,6 +59,7 @@ static int allowed(void)
         c = q_first(AANAV_JOURNAL);
         c = c >= '0' && c <= '9' ? c - '0' : 0;
         digit[0] = '1';
+        keep_line("---- the unit starts ----\n");
         if (c >= AANAV_MAX_UNCONFIRMED) { digit[0] = '0'; note("too many unconfirmed starts, off", c); }
         else {
             char next[2] = {(char)('0' + c + 1), 0};
@@ -67,10 +73,17 @@ static int allowed(void)
         for (tries = 0; tries < 100 && (c = q_first(AANAV_BOOTED)) != '0' && c != '1'; ++tries) q_sleep(20);
         if (c != '1') { note("no answer from the first program, plain original", c); return 0; }
     }
-    c = q_first(STARTS);
-    c = c >= '0' && c <= '9' ? c - '0' : 0;
+    /* starts of this program: how many, and the second of the last one. Whoever ran for two minutes has proved that it works. */
+    c = 0; now = q_ms() / 1000u;
+    if ((f = open(STARTS, O_RDONLY)) >= 0) {
+        int n = read(f, digit, sizeof digit - 1u), i;
+        close(f);
+        if (n > 0 && digit[0] >= '0' && digit[0] <= '9') c = digit[0] - '0';
+        for (i = 2; i < n && digit[i] >= '0' && digit[i] <= '9'; ++i) then = then * 10u + (uint32_t)(digit[i] - '0');
+        if (c && now - then > AANAV_STEADY_S) c = 0;
+    }
     if (c >= AANAV_MAX_STARTS) { note("too many starts, plain original", c); return 0; }
-    digit[0] = (char)('0' + c + 1);
+    (void)snprintf(digit, sizeof digit, "%d %u\n", c + 1, (unsigned)now);
     if (q_put(STARTS, digit, 0)) return 0;
     return 1;
 }

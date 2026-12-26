@@ -1,6 +1,6 @@
 /* libaanav_feed.so: preloaded into the factory NavigationServer. It sits in front of the call that hands one finished map picture
  * (NV12, 800x480) to the factory encoder. While the bridge offers a fresh phone picture, that picture is copied over the map; in
- * every other case the factory map passes through untouched. Entry address and method: mst2d-carplay-aid (MIT).
+ * every other case the factory map passes through untouched. Method and first entry address: mst2d-carplay-aid (MIT).
  *
  * The factory makes every fifth picture a key frame. A phone map has far more detail than the factory map, so the coded stream can
  * grow to several times its usual 3 Mbit/s (7 to 12 were measured in a car, close to what the MOST channel can carry). Therefore the
@@ -8,13 +8,12 @@
 #include "dcc_qnx.h"
 #include "dcc_runtime_hook.h"
 #include "aanav.h"
-#define VE_ENCODE 0x00252758u
+#include "encode.h"
 struct qts { uint32_t sec; int32_t nsec; };
 int clock_gettime(int, struct qts *);
 int getpid(void);
 int snprintf(char *, size_t, const char *, ...);
 typedef int (*encode_fn)(void *, uint32_t *, void *, uint32_t);
-static const uint32_t words[8] = {0xe92d4010u, 0xe24dd030u, 0xe59f436cu, 0xe08f4004u, 0xe58d0014u, 0xe58d1010u, 0xe58d200cu, 0xe58d3008u};
 static encode_fn real_encode;
 static struct aanav_pic *volatile pic;
 static volatile uint32_t next_try, busy;
@@ -115,24 +114,41 @@ static void count(const uint32_t *req, const uint32_t *rsp)
 
 static int encode_hook(void *ctx, uint32_t *req, void *rsp, uint32_t timeout)
 {
-    int rc, mine = req && req[1] && req[2] && !__sync_lock_test_and_set(&busy, 1u);
+    /* Only one thread at a time. "busy" is the moment when it began: should a thread never come back from the factory function, the next
+     * one takes over after three seconds; otherwise the phone's map would be off until the NavigationServer starts again. */
+    uint32_t now = ms(), before = busy;
+    int rc, mine = req && req[1] && req[2] && now && (!before || !aanav_recent(now, before, 3000u)) && __sync_bool_compare_and_swap(&busy, before, now);
+    if (mine && before && pic) pic->unfinished += 1u;
     if (mine) put(req);
     rc = real_encode(ctx, req, rsp, timeout);
-    if (mine) { if (!rc) count(req, rsp); __sync_lock_release(&busy); }
+    if (mine) { if (!rc) count(req, rsp); (void)__sync_bool_compare_and_swap(&busy, now, 0u); }
     return rc;
 }
 
 static int exists(const char *p) { int f = open(p, O_RDONLY); if (f < 0) return 0; close(f); return 1; }
 
+/* where the function lies: at a known place, or searched for in the whole program (then it must exist exactly once) */
+static uint32_t find(void)
+{
+    static const uint32_t places[] = {ENCODE_P0879D, ENCODE_P0867D, ENCODE_P0891D};
+    uint32_t text = encode_text((const uint32_t *)(uintptr_t)NAV_BASE), at, found = 0;
+    unsigned i;
+    if (text < ENCODE_WORDS * 4u) return 0;
+    text = NAV_BASE + text - ENCODE_WORDS * 4u;     /* the last place where it could begin */
+    for (i = 0; i < sizeof places / sizeof *places; ++i) if (places[i] <= text && encode_is((const uint32_t *)(uintptr_t)places[i])) return places[i];
+    for (at = NAV_BASE; at <= text; at += 4u) if (*(const uint32_t *)(uintptr_t)at == encode_head[0] && encode_is((const uint32_t *)(uintptr_t)at)) { if (found) return 0; found = at; }
+    if (found) note("picture function found by its code at", found, 0);
+    return found;
+}
+
 void aanav_feed_init(void)
 {
-    const uint32_t *code = (const uint32_t *)(uintptr_t)VE_ENCODE;
     void *self = dlopen(0, RTLD_LAZY);
-    unsigned i;
+    uint32_t at;
     /* only inside the NavigationServer: a child process inherits the preload, its memory at this address is something else */
     if (!self || !dlsym(self, "_ZTV24EV_GetNavSWVersionNumber")) return;
     if (exists(AANAV_OFF_RAM) || exists(AANAV_OFF_FLASH)) return;
-    for (i = 0; i < 8u; ++i) if (code[i] != words[i]) { note("another NavigationServer, nothing changed", i, code[i]); return; }
-    real_encode = (encode_fn)dcc_runtime_hook_install_ex(dcc_qnx_mem_ops(), (void *)(uintptr_t)VE_ENCODE, (void *)encode_hook, words, DCC_ARM32_COPY_TWO, 0u, 1, &diag);
+    if (!(at = find())) { note("another NavigationServer, nothing changed", 0, 0); return; }
+    real_encode = (encode_fn)dcc_runtime_hook_install_ex(dcc_qnx_mem_ops(), (void *)(uintptr_t)at, (void *)encode_hook, encode_head, DCC_ARM32_COPY_TWO, 0u, 1, &diag);
     note(real_encode ? "hook in place, step/errno" : "hook refused, step/errno", diag.step, diag.err);
 }

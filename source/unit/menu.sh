@@ -12,7 +12,7 @@
     esac
     /extbin/apps/aanav/aanav-tool menu "$@" 2>&1
     case "$1" in
-    status|check|savelog|restore1) ;;
+    status|check|unit|savelog|restore1) ;;
     *) MountPathSync /extbin/apps >/dev/null 2>&1 ;;
     esac
     exit 0

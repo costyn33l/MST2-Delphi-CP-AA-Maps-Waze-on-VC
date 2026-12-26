@@ -1,7 +1,7 @@
 #ifndef AANAV_H
 #define AANAV_H
 #include <stdint.h>
-#define AANAV_VERSION "0.12"
+#define AANAV_VERSION "0.17"
 #define AANAV_ROOT "/extbin/apps/aanav"
 /* The NavigationServer finds its own files from the folder it lies in: SignalMapperNavServer.cfg loads the map engine and nine more
  * modules as "../lib/...", CTracer.conf is looked for beside it. So its original has to lie in a folder directly below /extbin/apps,
@@ -23,16 +23,20 @@
 #define AANAV_BOOTED "/dev/shmem/aanav.boot"        /* this start of the unit has been counted */
 #define AANAV_LOG "/dev/shmem/aanav.log"
 #define AANAV_STATUS "/dev/shmem/aanav.status"
-#define AANAV_VIEW "/dev/shmem/aanav.view"          /* "night width height fps kick": what the CarPlay library asks the phone for (nightfix/night.c) */
+#define AANAV_VIEW "/dev/shmem/aanav.view"          /* "night width height fps kick show": what the CarPlay library asks the phone for (nightfix/night.c) */
 #define AANAV_OFFER "/dev/shmem/aanav.offer"        /* the same numbers as they were last given to the phone */
+#define AANAV_SKIPPED "/dev/shmem/aanav.skipped"    /* "count reason bytes", 8 hex digits each: phone pictures the CarPlay library had to leave out */
 #define AANAV_CAP "/dev/shmem/aanav.cap"            /* one digit: the largest picture this unit keeps up with, as an index of view_sizes */
 #define AANAV_NEON "/dev/shmem/aanav.neon"          /* n = a fault happened while NEON was in use, plain C from then on */
 #define AANAV_FAULT "/dev/shmem/aanav.fault"        /* what a fault of the bridge left behind */
 #define AANAV_FAULT_EXIT 99
-#define AANAV_MAX_FAULTS 8                          /* in quick succession */
+#define AANAV_AGAIN_EXIT 98                         /* the worker could not go on, a new one can */
+#define AANAV_HANG_S 15u                            /* the worker's main loop has to come round within this time */
+#define AANAV_MAX_FAULTS 8                          /* in quick succession, then a pause of a minute */
 #define AANAV_STATUS_CP "/dev/shmem/aanav.cp.status"
 #define AANAV_MAX_UNCONFIRMED 3                     /* the 4th unconfirmed start in a row runs without the mod */
-#define AANAV_MAX_STARTS 4                          /* starts of one program within one start of the unit */
+#define AANAV_MAX_STARTS 4                          /* starts of one program in quick succession */
+#define AANAV_STEADY_S 600u                         /* a program that ran this long does not count towards that */
 #define AANAV_CONFIRM_MS 120000u
 
 /* Picture memory shared by the bridge (writer) and the feed in the NavigationServer (reader). */
@@ -42,7 +46,7 @@
 #define AANAV_W 800u
 #define AANAV_H_ 480u
 #define AANAV_BYTES (AANAV_W * AANAV_H_ * 3u / 2u)
-#define AANAV_FRESH_MS 3000u      /* the bridge clears alive_ms itself when the map ends; this is only for a bridge that died or hangs */
+#define AANAV_FRESH_MS 8000u      /* the bridge clears alive_ms itself when the map ends; this is only for a bridge that died or hangs */
 /* Both sides stamp times with the same clock but read it at their own moment, so "then" can be a little later than "now". That still
  * counts as just happened; as plain unsigned numbers it looked like 49 days ago and made the map drop out for a moment. */
 static inline int aanav_recent(uint32_t now, uint32_t then, uint32_t span) { return then && (int32_t)(now - then) < (int32_t)span; }
@@ -57,7 +61,8 @@ struct aanav_pic {
     /* counters of the reader */
     volatile uint32_t encode_ms, encode_calls, put, pass_off, pass_geometry, torn, first_bytes, reader_pid, hook_step, hook_errno;
     volatile uint32_t out_frames, out_bytes, out_max, held;   /* encoder output, and new pictures that had to wait for the limit */
-    uint8_t pad[4096 - 26 * 4];
+    volatile uint32_t unfinished;     /* pictures whose thread never came back from the factory encoder */
+    uint8_t pad[4096 - 27 * 4];
     uint8_t nv12[3][AANAV_BYTES];
 };
 _Static_assert(__builtin_offsetof(struct aanav_pic, nv12) == 4096, "header is one page");

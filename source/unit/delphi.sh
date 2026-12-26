@@ -1,5 +1,5 @@
 #!/bin/sh
-# AANAV: CarPlay / Android Auto map in the 12.3" cluster, NavIgnore, green menu. Only MST2_EU_VW_P0879D STD2Nav.
+# AANAV: CarPlay / Android Auto map in the 12.3" cluster, NavIgnore, green menu. For Delphi MST2 STD2Nav, see README.txt.
 # What to do stands in ACTION.txt, the answer is written to RESULT.txt.
 # The unit shows a green screen when this script ends with 0 and a red one otherwise, on top of everything else.
 SD=${1:-/sdc1}

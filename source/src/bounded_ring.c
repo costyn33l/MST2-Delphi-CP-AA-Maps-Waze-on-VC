@@ -561,6 +561,13 @@ static int consume(struct aa_ring *ring, const struct aa_ring_record *record, ui
     return AA_RING_OK;
 }
 
+/* AANAV: the consumer gives up what is in the ring, readable or not, and goes on with the next record. */
+void aa_ring_skip_all(struct aa_ring *ring)
+{
+    __atomic_store_n(&ring->progress_blocks, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&ring->tail, __atomic_load_n(&ring->head, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);
+}
+
 int aa_ring_consume(struct aa_ring *ring, const struct aa_ring_record *record)
 {
     return consume(ring, record, 0);
