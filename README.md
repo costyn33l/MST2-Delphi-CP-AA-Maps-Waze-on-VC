@@ -53,9 +53,6 @@ Not supported: units without factory navigation (STD2, STD2Plus), because the ph
 
 **NavIgnore is included** (`aanav/navignore_vw.jar`, from the Delphi SD package by [lprot](https://www.drive2.ru/b/647754736589611644/)) and is installed together with the map. It keeps the factory navigation running while the phone navigates.
 
-> [!IMPORTANT]
-> `navignore_vw.jar` consists of modified classes of the factory software. It is only here because this repository is private: do not pass it on publicly, and see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before making the repository public.
-
 ## Installation
 
 1. Park the car. Engine running or a battery charger connected, **phone disconnected**.
