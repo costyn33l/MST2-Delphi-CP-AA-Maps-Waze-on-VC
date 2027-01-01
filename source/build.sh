@@ -18,7 +18,9 @@ exe() { n=$1; shift; ${P}gcc -marm -mfloat-abi=soft -mcpu=cortex-a8 -nostdlib -W
 cc start.S start.o ""
 cc launch.c launch-nav.o -DPROGRAM=1; cc launch.c launch-aa.o -DPROGRAM=2; cc launch.c launch-cp.o -DPROGRAM=3
 exe launch-nav "$O/launch-nav.o"; exe launch-aa "$O/launch-aa.o"; exe launch-cp "$O/launch-cp.o"
-cc bridge.c bridge.o ""; cc cp.c cp.o ""; cc guard.c guard.o ""; cc box.c box.o ""; cc set.c set.o ""; cc bounded_ring.c ring.o ""; cc dcc_nv12.c nv12.o ""; cc view.c view.o ""; cc view_rows.c rows.o ""
+ZOOM_FLAGS=""
+if [ "${AANAV_WHEEL_ZOOM:-0}" = 1 ]; then ZOOM_FLAGS="-DAANAV_WHEEL_ZOOM"; fi
+cc bridge.c bridge.o "$ZOOM_FLAGS"; cc cp.c cp.o "$ZOOM_FLAGS"; cc guard.c guard.o ""; cc box.c box.o ""; cc set.c set.o ""; cc bounded_ring.c ring.o ""; cc dcc_nv12.c nv12.o ""; cc view.c view.o ""; cc view_rows.c rows.o ""
 ${P}gcc -marm -mcpu=cortex-a8 -mfpu=neon -mfloat-abi=softfp -mno-unaligned-access -O2 -ffreestanding -fno-builtin -fno-short-enums -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -Wall -Wextra -Werror -std=gnu11 -DVIEW_NEON -I$S -c "$S/view_rows.c" -o "$O/rows-neon.o"
 ${P}gcc -marm -mcpu=cortex-a8 -mfloat-abi=soft -mno-unaligned-access -O2 -fno-short-enums -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -include $HERE/ffshim.h -I$FF -I$FFS -I$S -c "$S/dec.c" -o "$O/dec.o"
 ${P}gcc -marm -mcpu=cortex-a8 -mfloat-abi=soft -mno-unaligned-access -O2 -fno-short-enums -ffunction-sections -c "$S/shim.c" -o "$O/shim.o"

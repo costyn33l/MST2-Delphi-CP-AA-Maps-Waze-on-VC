@@ -259,6 +259,9 @@ int cp_main(uint32_t target, const char *boot_hex)
         if (ask) {
             if (quiet.open >= QUIET_LOST && have_picture) { have_picture = 0; pic->alive_ms = 0; note("silent for too long, factory map until the phone sends again", quiet.open); }
         }
+#ifdef AANAV_WHEEL_ZOOM
+        pic->cp_generation = watching && have_picture ? generation : 0;
+#endif
         if (generation && !watching) quiet.last = now;
         if (generation && wanted && (ask || (need_key && (!last_ask || now - last_ask >= KEY_RETRY_MS)))) {
             struct qts t;
@@ -334,6 +337,9 @@ int cp_main(uint32_t target, const char *boot_hex)
         if (rc != AA_RING_OK && rc != AA_RING_RETRY) { note("stream ring refused a read", 0); break; }
     }
     (void)alarm(0);
+#ifdef AANAV_WHEEL_ZOOM
+    pic->cp_generation = 0;
+#endif
     if (!end) pic->alive_ms = 0;        /* otherwise the last picture stays until the next worker has one */
     box_flush();
     status("off", 0, q_ms(), 0, 0);

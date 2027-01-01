@@ -62,7 +62,8 @@ struct aanav_pic {
     volatile uint32_t encode_ms, encode_calls, put, pass_off, pass_geometry, torn, first_bytes, reader_pid, hook_step, hook_errno;
     volatile uint32_t out_frames, out_bytes, out_max, held;   /* encoder output, and new pictures that had to wait for the limit */
     volatile uint32_t unfinished;     /* pictures whose thread never came back from the factory encoder */
-    uint8_t pad[4096 - 27 * 4];
+    volatile uint32_t cp_generation;  /* zero outside a live CarPlay map */
+    uint8_t pad[4096 - 28 * 4];
     uint8_t nv12[3][AANAV_BYTES];
 };
 _Static_assert(__builtin_offsetof(struct aanav_pic, nv12) == 4096, "header is one page");

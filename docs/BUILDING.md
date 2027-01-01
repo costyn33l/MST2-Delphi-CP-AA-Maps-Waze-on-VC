@@ -33,3 +33,5 @@ Needed: Linux, `gcc-arm-none-eabi` with newlib (13.2.1 was used), `make`, `patch
 `nightfix/test_night.py out/libcp111-hooks.so` runs the changed library in an emulator (`pip install unicorn`).
 
 `src/factory.h` is the list of known versions, `src/detect.h` recognises the others. To add a version to the list, compare its firmware first: the picture function (`src/encode.h`), `libAirPlay.so`, `libAirPlaySupport.so`, `libautoreceiver.so.1`, and the five HMI classes that NavIgnore replaces.
+
+For the optional CarPlay steering-wheel zoom bench build, see [cluster zoom](../source/zoom/README.md).

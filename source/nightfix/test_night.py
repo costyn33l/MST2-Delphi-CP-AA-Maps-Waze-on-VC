@@ -1,11 +1,13 @@
 import struct,sys
 from unicorn import *; from unicorn.arm_const import *
 f=open(sys.argv[1],'rb').read(); B=0x40000000; uc=Uc(UC_ARCH_ARM,UC_MODE_ARM)
-ph=[struct.unpack_from('<8I',f,52+32*i) for i in range(3)]
-uc.mem_map(B,0x12c000)
+phoff,=struct.unpack_from('<I',f,28)
+phn,=struct.unpack_from('<H',f,44)
+ph=[struct.unpack_from('<8I',f,phoff+32*i) for i in range(phn)]
+uc.mem_map(B,0x12e000)
 for t,o,v,_,fs,ms,fl,al in ph:
     if t==1:
-        pg=o&~0xfff; vb=v&~0xfff; n=(o+fs-pg); uc.mem_write(B+vb,f[pg:pg+((n+0xfff)&~0xfff)][:0x12c000-vb])   # as the loader maps whole pages of the file
+        pg=o&~0xfff; vb=v&~0xfff; n=(o+fs-pg); uc.mem_write(B+vb,f[pg:pg+((n+0xfff)&~0xfff)][:0x12e000-vb])   # as the loader maps whole pages of the file
         if ms>fs: uc.mem_write(B+v+fs,b'\0'*(ms-fs))
 STK=0x50000000; uc.mem_map(STK,0x10000); H=0x51000000; uc.mem_map(H,0x10000); M=0x52000000; uc.mem_map(M,0x10000)
 R=[UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3]; log=[]; objs={}; nxt=[0x100]
@@ -48,12 +50,22 @@ def p_uldiv():
     uc.reg_write(UC_ARM_REG_PC,uc.reg_read(UC_ARM_REG_LR))
 def p_memset(): uc.mem_write(r(0),bytes([r(1)&255])*r(2)); ret(r(0))
 trace=[None]
+wheel_files = {}
 def p_open():
     n=cs(r(0))
     if n=='/dev/shmem/aanav.offer': assert r(1)==0x301 and r(2)==0o666; ret(10); return
+    if n in wheel_files: ret(wheel_files[n][0]); return
+    if n=='/dev/shmem/aanav.pic': ret(-1); return
     assert n=='/dev/shmem/aanav.view'; ret(9 if night[0] is not None else -1)
 def p_write(): assert r(0)==10; trace[0]=bytes(uc.mem_read(r(1),r(2))).decode(); ret(r(2))
-def p_read(): assert r(0)==9 and r(2)>=len(night[0]); uc.mem_write(r(1),night[0].encode()); ret(len(night[0]))
+def p_read():
+    for fd, data in wheel_files.values():
+        if r(0)==fd:
+            data=data[:r(2)]
+            uc.mem_write(r(1),data)
+            ret(len(data))
+            return
+    assert r(0)==9 and r(2)>=len(night[0]); uc.mem_write(r(1),night[0].encode()); ret(len(night[0]))
 closed=[0]
 def p_dlopen(): assert cs(r(0))=='libAirPlaySupport.so' and r(1)==5; ret(0x4444)
 def p_dlsym(): assert r(0)==0x4444 and cs(r(1))=='kCFLBooleanFalse'; ret(M+0x8000)
@@ -122,6 +134,30 @@ new_=[b for a,b in log[n:] if b['type']=='showUI']; assert len(new_)==1 and new_
 log.clear(); night[0]='0 800 480 25 7 5\n'
 for i in range(12000,20000,100): round_(t+i)
 assert [b['type'] for a,b in log]==['showUI'],log; print('showUI din nou: o data la fiecare schimbare, si fara culori de noapte')
+
+if phn == 4:
+    # Drive the real session worker, command builder and pinned send_command.
+    uc.mem_write(B+REC+60,struct.pack('<22I',*cf))
+    log.clear()
+    def wheel(at, generation, put, up, down, marker=' '):
+        header = [0]*28
+        header[0],header[1],header[10],header[14],header[27] = 0x50564e41,2,1,put,generation
+        wheel_files['/dev/shmem/aanav.pic'] = (11,struct.pack('<28I',*header))
+        wheel_files['/dev/shmem/aanav.zoom'] = (12,('%08d%s%08d\n'%(up,marker,down)).encode())
+        round_(t+20000+at)
+    wheel(0,1,10,5,0)
+    wheel(100,1,11,5,0)
+    wheel(200,1,12,6,0)
+    wheel(450,1,13,6,1,'-')
+    wheel(550,0,14,6,1,'-')
+    wheel(650,2,15,6,1,'-')
+    wheel(750,2,16,6,1,'-')
+    wheel(1050,2,17,6,1,'-')  # A stale marker cannot restart the hold.
+    assert [cmd for _,cmd in log] == [
+        {'type':'changeMapZoomLevel', 'params':{'uuid':'bc992b19-a90b-4144-948f-080298f37865','zoomDirection':d}}
+        for d in (0,1)], log
+    wheel_files.clear()
+    print('Wheel zoom: cluster in/out, no replay after map loss or reconnect')
 
 uc.reg_write(UC_ARM_REG_C1_C0_2,uc.reg_read(UC_ARM_REG_C1_C0_2)|0xf<<20); uc.reg_write(UC_ARM_REG_FPEXC,0x40000000)
 # ---- receiving: the same packets as the library itself delivers; a picture that is too large becomes an empty one

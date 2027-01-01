@@ -215,6 +215,9 @@ int open_pic(void)
 {
     pic = map_file(AANAV_PIC_PATH, O_RDWR | O_CREAT, 0666, sizeof *pic, 1);
     if (!pic) { note("picture memory not usable, errno", (uint32_t)q_errno); return -1; }
+#ifdef AANAV_WHEEL_ZOOM
+    pic->cp_generation = 0;
+#endif
     if (pic->magic != AANAV_PIC_MAGIC || pic->version != AANAV_PIC_VERSION) {
         pic->alive_ms = 0; pic->ready = 0; pic->width = AANAV_W; pic->height = AANAV_H_; pic->version = AANAV_PIC_VERSION;
         __sync_synchronize();

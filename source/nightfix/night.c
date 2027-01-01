@@ -110,9 +110,50 @@ int night_offer(struct cp_aid10 *offer, void *session, cp_ref info)
     return done;
 }
 
+#define CLUSTER_UUID "bc992b19-a90b-4144-948f-080298f37865"
+#ifdef AANAV_WHEEL_ZOOM
+#include "../zoom/session.h"
+extern HIDDEN struct zoom_worker zoom_worker;
+_Static_assert(sizeof(struct zoom_worker) <= 96, "zoom state exceeds reserved space");
+static const char zoom_in_type[] = "zoom-in", zoom_out_type[] = "zoom-out";
+
+static int zoom_read(const char *path, void *buf, unsigned size)
+{
+    int fd = lib_open(path, 0x80); /* QNX O_RDONLY | O_NONBLOCK */
+    if (fd < 0) return -1;
+    int n = lib_read(fd, buf, size);
+    lib_close(fd);
+    return n;
+}
+
+static void wheel_tick(void *video, uint32_t now, int shown)
+{
+    struct zoom_worker *w = &zoom_worker;
+    uint32_t header[ZOOM_HEADER_BYTES / 4];
+    char counts[19];
+    if (!shown) { w->video = 0; return; }
+    if (w->video == video && now - w->poll < 48u) return;
+    w->poll = now;
+#define FIELD(name) header[__builtin_offsetof(struct aanav_pic, name) / 4]
+    int ok = zoom_read(AANAV_PIC_PATH, header, sizeof header) == (int)sizeof header &&
+             FIELD(magic) == AANAV_PIC_MAGIC && FIELD(version) == AANAV_PIC_VERSION &&
+             FIELD(cp_generation) && FIELD(reading) && FIELD(reading) <= 3;
+    int n = ok ? zoom_read(AANAV_ZOOM_PATH, counts, sizeof counts) : -1;
+    int dir = zoom_sample(w, now, video, ok ? FIELD(cp_generation) : 0,
+                          ok ? FIELD(put) : 0, ok, counts, n);
+#undef FIELD
+    if (dir != ZOOM_IDLE && send_command(video, dir == ZOOM_IN ? zoom_in_type : zoom_out_type, 0))
+        w->baseline = 0;
+}
+#endif
+
 /* in place of cp_aid10_command: adds what only setNightMode needs */
 cp_ref night_command(const struct cp_cf *cf, const char *type, const char *url)
 {
+#ifdef AANAV_WHEEL_ZOOM
+    if (type == zoom_in_type || type == zoom_out_type)
+        return zoom_command(cf, CLUSTER_UUID, type == zoom_in_type ? ZOOM_IN : ZOOM_OUT);
+#endif
     cp_ref command = stock_command(cf, type, url), params = 0, id, flag, key, value = cf->boolean_true;
     if (!command || (type != night_type && type != day_type)) return command;
     if (type == day_type) {     /* the library itself only keeps "true" */
@@ -121,7 +162,7 @@ cp_ref night_command(const struct cp_cf *cf, const char *type, const char *url)
         value = no ? *no : 0;
     }
     params = member(cf, command, "params");
-    id = text(cf, "displayUUID"); key = text(cf, "bc992b19-a90b-4144-948f-080298f37865"); flag = text(cf, "nightMode");
+    id = text(cf, "displayUUID"); key = text(cf, CLUSTER_UUID); flag = text(cf, "nightMode");
     if (params && id && key && flag && value) { cf->set(params, id, key); cf->set(params, flag, value); }
     else { cf->release(command); command = 0; }
     if (id) cf->release(id);
@@ -137,6 +178,9 @@ void night_tick(void *video, uint32_t unused, uint64_t now_ns)
     int shown = *(const uint32_t *)((const char *)video + SCENE_COMMANDS) != 0;
     struct wish w;
     try_scene(video, unused, now_ns);
+#ifdef AANAV_WHEEL_ZOOM
+    wheel_tick(video, now, shown);
+#endif
     if (!shown) { night_state.rounds = night_state.day = 0; night_state.show = 0; night_state.last = now; return; }   /* a new session: showUI goes first */
     if (now - night_state.last < (night_state.day ? 700u : !night_state.rounds ? 500u : 1000u)) return;
     night_state.last = now;
